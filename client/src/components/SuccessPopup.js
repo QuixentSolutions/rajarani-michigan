@@ -1,4 +1,5 @@
 import React from "react";
+import { getItemPriceBreakdown, formatMoney } from "../utils/orderPricing";
 
 const SuccessPopup = ({ isSuccessPopupOpen, setIsSuccessPopupOpen, billDetails, tableNo, tips, setTips, tipsPercentage, setTipsPercentage, handleSettle, tipsPercentageUpdate }) => {
   if (!isSuccessPopupOpen) return null;
@@ -207,12 +208,17 @@ const SuccessPopup = ({ isSuccessPopupOpen, setIsSuccessPopupOpen, billDetails, 
                   Price
                 </th>
                 <th style={{ border: "1px solid black", padding: "8px" }}>
+                  Addon Total
+                </th>
+                <th style={{ border: "1px solid black", padding: "8px" }}>
                   Total
                 </th>
               </tr>
             </thead>
             <tbody>
-              {billDetails.items.map((item) => (
+              {billDetails.items.map((item) => {
+                const { price, addonTotal, total } = getItemPriceBreakdown(item);
+                return (
                 <tr key={item._id}>
                   <td style={{ border: "1px solid black", padding: "8px" }}>
                     {item.name.split("_")[0]}
@@ -241,13 +247,17 @@ const SuccessPopup = ({ isSuccessPopupOpen, setIsSuccessPopupOpen, billDetails, 
                     {item.quantity}
                   </td>
                   <td style={{ border: "1px solid black", padding: "8px" }}>
-                    ${item.basePrice}
+                    {formatMoney(price)}
                   </td>
                   <td style={{ border: "1px solid black", padding: "8px" }}>
-                    ${item.price}
+                    {formatMoney(addonTotal)}
+                  </td>
+                  <td style={{ border: "1px solid black", padding: "8px" }}>
+                    {formatMoney(total)}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -92,8 +92,18 @@ async function createInvoiceFromOrders(storeId, orders, paymentMethod) {
 function buildEmailHTML(items) {
   const rows = items
     .map(({ name, quantity, basePrice, price, spiceLevel, addons }) => {
-      const unitPrice = unitPriceWithAddons({ basePrice, addons });
-      const lineTotal = parseFloat(price);
+      const qty = Number(quantity) || 1;
+      const lineTotal = parseFloat(price) || 0;
+      const addonTotal = (addons || []).reduce(
+        (sum, a) => sum + (parseFloat(a.price) || 0),
+        0,
+      );
+      // Food price for one item, without addons. Older orders may have no
+      // basePrice, so derive it from the line total.
+      const foodPrice =
+        basePrice !== undefined && basePrice !== null && basePrice !== ""
+          ? parseFloat(basePrice) || 0
+          : lineTotal / qty - addonTotal;
 
       return `
           <tr>
@@ -105,11 +115,14 @@ function buildEmailHTML(items) {
               spiceLevel ? spiceLevel : "NA"
             }</td>
             <td style="padding:8px;border:1px solid #ccc;text-align:center;">${
-              addons.length > 0
+              addons && addons.length > 0
                 ? addons.map((a) => `${a.name} ($${a.price})`).join(", ")
                 : "NA"
             }</td>
-            <td style="padding:8px;border:1px solid #ccc;text-align:right;">$${unitPrice.toFixed(
+            <td style="padding:8px;border:1px solid #ccc;text-align:right;">$${foodPrice.toFixed(
+              2,
+            )}</td>
+            <td style="padding:8px;border:1px solid #ccc;text-align:right;">$${addonTotal.toFixed(
               2,
             )}</td>
             <td style="padding:8px;border:1px solid #ccc;text-align:right;">$${lineTotal.toFixed(
@@ -129,14 +142,15 @@ function buildEmailHTML(items) {
               <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Qty</th>
               <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Spice Level</th>
               <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Addons</th>   
-              <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Unit Price</th>
-              <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Line Total</th>
+              <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Price</th>
+              <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Addon Total</th>
+              <th style="padding:8px;border:1px solid #ccc;background:#f2f2f2;">Total</th>
             </tr>
           </thead>
           <tbody>
             ${rows}
             <tr>
-              <td colspan="5" style="padding:8px;border:1px solid #ccc;text-align:right;font-weight:bold;">Sub Total</td>
+              <td colspan="6" style="padding:8px;border:1px solid #ccc;text-align:right;font-weight:bold;">Sub Total</td>
               <td style="padding:8px;border:1px solid #ccc;text-align:right;font-weight:bold;">$${subTotal.toFixed(
                 2,
               )}</td>

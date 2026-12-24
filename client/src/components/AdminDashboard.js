@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import "./AdminDashboard.css";
 import KitchenOrdersTable from "./KitchenOrdersTable";
 import SuccessPopup from "./SuccessPopup";
+import { getItemPriceBreakdown, formatMoney } from "../utils/orderPricing";
 import OrdersTable from "./OrdersTable";
 import LoadingSpinner from "./LoadingSpinner";
 import OrderTypeRadios from "./OrderTypeRadios";
@@ -701,11 +702,15 @@ const AdminDashboard = ({ onLogout, onSwitchStore }) => {
                       <th>Name</th>
                       <th>Quantity</th>
                       <th>Price</th>
+                      <th>Addon Total</th>
                       <th>Total</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {selectedItem.items.map((item) => (
+                    {selectedItem.items.map((item) => {
+                      const { price, addonTotal, total } =
+                        getItemPriceBreakdown(item);
+                      return (
                       <tr key={item._id}>
                         <td>
                           {item.name.split("_")[0]}
@@ -732,10 +737,12 @@ const AdminDashboard = ({ onLogout, onSwitchStore }) => {
                           )}
                         </td>
                         <td>{item.quantity}</td>
-                        <td>${item.basePrice}</td>
-                        <td>${item.price}</td>
+                        <td>{formatMoney(price)}</td>
+                        <td>{formatMoney(addonTotal)}</td>
+                        <td>{formatMoney(total)}</td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -793,11 +800,15 @@ const AdminDashboard = ({ onLogout, onSwitchStore }) => {
                         <th>Name</th>
                         <th>Quantity</th>
                         <th>Price</th>
+                        <th>Addon Total</th>
                         <th>Total</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {selectedItem.map((item) => (
+                      {selectedItem.map((item) => {
+                        const { price, addonTotal, total } =
+                          getItemPriceBreakdown(item);
+                        return (
                         <tr key={item._id}>
                           <td>
                             {item.name.split("_")[0]}
@@ -824,10 +835,12 @@ const AdminDashboard = ({ onLogout, onSwitchStore }) => {
                             )}
                           </td>
                           <td>{item.quantity}</td>
-                          <td>${item.basePrice}</td>
-                          <td>${item.price}</td>
+                          <td>{formatMoney(price)}</td>
+                          <td>{formatMoney(addonTotal)}</td>
+                          <td>{formatMoney(total)}</td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
